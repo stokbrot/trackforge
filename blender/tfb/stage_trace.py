@@ -1,12 +1,12 @@
 """Stage 'trace': prepares the scene for the USER to draw the road on the aerial image (collection TF_Trace):
 
-  Centerline  (white)  the road's centre line, in driving direction. Created from build/route_hint.json
-                       (tf route ...) if it exists - then the user only corrects it.
-  EdgeLeft    (blue)   optional: left asphalt edge  -> exact widths
-  EdgeRight   (red)    optional: right asphalt edge
+  EdgeLeft    (blue)   the left asphalt edge in driving direction   -> position, exact widths, crossfall
+  EdgeRight   (red)    the right asphalt edge, same direction          (DEFAULT: draw these two)
+  Centerline  (white)  fallback only: the road's centre line. Created from build/route_hint.json
+                       (tf route ...) if it exists, as a rough guide - ignored once both edges are drawn.
   MarkCenter  (yellow) optional: only where the real road HAS a centre line
 
-The user may also skip Centerline and draw only EdgeLeft + EdgeRight (the centre is calculated).
+The centre of the road is calculated as the middle of EdgeLeft/EdgeRight.
 Existing curves are never overwritten (unless opts {"reset": true})."""
 import json
 

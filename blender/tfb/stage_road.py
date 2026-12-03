@@ -1,6 +1,6 @@
 """Stage 'road': builds the driving surface from the user's traced curves (collection TF_Trace).
 
-centre line (Centerline curve, or the middle of EdgeLeft/EdgeRight) -> stations every metre ->
+centre line (middle of the traced EdgeLeft/EdgeRight - recommended - or the Centerline curve) -> stations every metre ->
 widths (traced edges / sections width_m / road.width_m) -> heights (laser road surface if present, else DEM),
 smoothed, with crossfall -> asphalt + shoulders (physics) + painted markings (country kit + sections) ->
 terrain carved under the road (build/ground.npy) -> terrain rebuilt.
@@ -71,19 +71,28 @@ def _edge_kd(prefix):
 
 
 def centreline(ctx):
+    """Edges first: if EdgeLeft AND EdgeRight are traced, the centre is their middle (most accurate, widths come
+    for free). Otherwise the Centerline curve is used."""
+    L, R = _curves("EdgeLeft"), _curves("EdgeRight")
     cl = _curves("Centerline")
-    if cl:
+    if L and R:
+        (PL, cl_), (PR, cr_) = max(L, key=lambda c: len(c[0])), max(R, key=lambda c: len(c[0]))
+        PL, _ = _resample(PL[:, :2], 0.5, cl_); kd, PRr = _edge_kd("EdgeRight")
+        near = np.array([PRr[kd.find((p[0], p[1], 0))[1]] for p in PL])
+        mids = (PL + near) / 2
+        # sanity: the right edge must lie to the right of the left edge's direction of travel
+        Tl = np.gradient(PL, axis=0)
+        cross = Tl[:, 0] * (near - PL)[:, 1] - Tl[:, 1] * (near - PL)[:, 0]
+        if np.median(cross) > 0:
+            raise RuntimeError("EdgeLeft lies on the RIGHT side of its drawing direction (or EdgeLeft/EdgeRight are swapped). "
+                               "Draw both edges in driving direction: EdgeLeft = left edge, EdgeRight = right edge.")
+        P, cyc = mids, cl_ and cr_
+        src = "EdgeLeft/EdgeRight"
+    elif cl:
         P, cyc = max(cl, key=lambda c: len(c[0]))
         src = "Centerline"
     else:
-        L, R = _curves("EdgeLeft"), _curves("EdgeRight")
-        if not (L and R):
-            raise RuntimeError("Nothing traced yet. Draw the 'Centerline' (or 'EdgeLeft' + 'EdgeRight') curve in TF_Trace - see docs/tracing.md")
-        (PL, cl_), (PR, cr_) = max(L, key=lambda c: len(c[0])), max(R, key=lambda c: len(c[0]))
-        PL, _ = _resample(PL[:, :2], 0.5, cl_); kd, PRr = _edge_kd("EdgeRight")
-        mids = np.array([(p + PRr[kd.find((p[0], p[1], 0))[1]]) / 2 for p in PL])
-        P, cyc = mids, cl_ and cr_
-        src = "EdgeLeft/EdgeRight"
+        raise RuntimeError("Nothing traced yet. Draw 'EdgeLeft' + 'EdgeRight' (recommended) or the 'Centerline' curve in TF_Trace - see docs/tracing.md")
     P = P[:, :2]
     if not cyc and np.hypot(*(P[0] - P[-1])) < 15 and len(P) > 10:
         cyc = True

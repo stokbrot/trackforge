@@ -7,7 +7,7 @@ The person brings the geodata and traces the road; you do everything else, step 
 | The person | You (the agent) |
 |---|---|
 | downloads geodata for their area (you find the links) | check, prepare and use it (`tf check`, `tf data`) |
-| draws the road centre line / edges in Blender on the aerial image | prepare the tracing scene, check the drawing, build the road |
+| draws the left and right road edge (EdgeLeft/EdgeRight, default; Centerline only as fallback) in Blender on the aerial image | prepare the tracing scene, check the drawing, build the road |
 | drives in AC and reports problems (screenshots, coordinates) | build, detail, export, fix, explain what to test |
 | records the AI line in game | write everything else in the track folder |
 

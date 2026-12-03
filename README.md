@@ -16,7 +16,7 @@ AC track with CSP lighting, rain and grass, replay cameras and layouts. No ksEdi
 |---|---|
 | Say which road (link / coordinates) | Interviews you, creates the project, picks the country kit |
 | Download open geodata (terrain + aerial photos) | Tells you exactly what and where, checks and prepares it |
-| Draw the road centre line in Blender (20–40 min) | Prepares the scene, checks your drawing, builds the road |
+| Draw the left and right road edge in Blender on the aerial photo (30–45 min) | Prepares the scene, checks your drawing, builds the road |
 | Drive in Assetto Corsa, report problems | Builds roadside, buildings, vegetation, props, exports, looks at every QA picture, fixes |
 | Record the AI line in game | Writes everything else (kn5, ui, map, cameras, surfaces, CSP config) |
 
@@ -68,17 +68,20 @@ Drop the files (zips are fine) into `<project>/data/`. Claude runs `tf check` an
 Can't find data for your region? Ask – the `geodata-scout` sub-agent searches for it ([sources](docs/data-sources.md)).
 
 ### 3 · Draw the road – type `/trace-road`
-This is the one thing only you can do well, because you can see the road on the photo. Claude opens a Blender scene
-with terrain and aerial photo and a `Centerline` curve. You:
+This is the one thing only you can do well, because you can see the road on the photo. You draw the **two asphalt
+edges** (left and right) – about 3 minutes more than a centre line, but the result is much more accurate: exact road
+position, exact width in every metre, correct crossfall. Claude opens a Blender scene with terrain and aerial photo
+and the curves `EdgeLeft` (blue) and `EdgeRight` (red). You:
 
 1. Open the scene (`uv run tf open <project>`), look from the top (**Numpad 7**). The aerial photo lies on the terrain.
-2. Click **Centerline** in the Outliner, press **Tab**, **Ctrl + right-click** along the road in driving direction –
-   one point every 5–15 m, 4–6 points per bend. **Ctrl+Z** undoes, **G** moves, **X** deletes.
-3. Circuit: select all (**A**) and **Alt+C** to close the loop. Then **Tab**, **Ctrl+S**, tell Claude *"done"*.
-   Claude checks smoothness and position and says if a spot looks off. Full guide: [docs/tracing.md](docs/tracing.md).
+2. Click **EdgeLeft** in the Outliner, press **Tab**, **Ctrl + right-click** along the left asphalt edge in driving
+   direction – one point every 5–15 m, 4–6 points per bend. **Ctrl+Z** undoes, **G** moves, **X** deletes.
+3. Press **Tab**, click **EdgeRight** and do the same on the right edge, same direction.
+4. Circuit: select all points of each curve (**A**) and **Alt+C** to close the loop. Then **Tab**, **Ctrl+S**, tell Claude *"done"*.
+   Claude checks smoothness, width and position and says if a spot looks off. Full guide: [docs/tracing.md](docs/tracing.md).
 
-Optional shortcut: `uv run tf route <project> --via LAT,LON --via LAT,LON` makes an OpenStreetMap line as a starting
-point that you only have to correct.
+Optional: `uv run tf route <project> --via LAT,LON --via LAT,LON` makes an OpenStreetMap line as a rough guide.
+A single centre line also works as a quick fallback, but the edges always win when both exist.
 
 ### 4 · Build – type `/build-track`
 Claude runs the stages one after the other (headless Blender, no timeouts):
@@ -108,7 +111,7 @@ Repeat until you are happy. The independent `track-reviewer` sub-agent can give 
 Credit the geodata licence (written into the track description automatically).
 
 > **Tips**
-> - Re-running a stage is always safe. Your drawn `Centerline` and your `track.yaml` are never overwritten.
+> - Re-running a stage is always safe. Your drawn edges and your `track.yaml` are never overwritten.
 > - Too heavy for your GPU? Lower `budget.max_tris_million` in `track.yaml` and rebuild vegetation.
 > - Something odd? Say it in plain words (any language) – Claude finds the position and the stage that caused it.
 > - Prefer one big prompt over slash commands? Use [prompts/00_START_HERE.md](prompts/00_START_HERE.md).
