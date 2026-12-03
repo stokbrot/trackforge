@@ -1,0 +1,14 @@
+name: United Kingdom
+driving_side: left
+speed_unit: mph
+markings:
+  edge:   {width: 0.10, pattern: solid, offset: 0.2}   # diagram 1012.1 - verify
+  center: {width: 0.10, pattern: [4, 5]}               # diagram 1004 - verify (hazard line 1008: [6, 3])
+  center_village: {pattern: [4, 5]}
+delineators: {model: none}                             # rural UK roads rarely have delineator posts
+signs: {convention: uk}
+town_sign: {color: [1.0, 1.0, 1.0], shape: rect}
+vegetation: {conifer_share: 0.15, roadside_trees: 0.4, species: [oak, ash, beech, hawthorn]}
+houses:
+  plaster: [[0.55, 0.30, 0.22], [0.82, 0.80, 0.74], [0.60, 0.52, 0.40]]
+  roof: [[0.22, 0.22, 0.24], [0.40, 0.20, 0.14]]

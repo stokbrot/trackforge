@@ -1,0 +1,6 @@
+name: Austria
+markings:
+  center: {pattern: [6, 12]}          # verify
+  center_village: {pattern: [3, 6]}   # verify
+delineators: {model: post_at, spacing_m: 50}   # Leitpflock, verify spacing (often 33 m on bends)
+vegetation: {conifer_share: 0.5, species: [spruce, beech, maple, lime, birch]}

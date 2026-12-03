@@ -1,0 +1,7 @@
+name: France
+markings:
+  edge:   {width: 0.15, pattern: [3, 3.5], offset: 0.2}    # ligne de rive T2 on rural roads - verify
+  center: {width: 0.12, pattern: [3, 10]}                  # ligne axiale T1 - verify
+delineators: {model: post_fr, spacing_m: 50}               # balise J6 - verify
+town_sign: {color: [1.0, 1.0, 1.0], text: [0.02, 0.02, 0.02], shape: rect_red_border}
+vegetation: {conifer_share: 0.25, species: [plane, oak, poplar, lime]}

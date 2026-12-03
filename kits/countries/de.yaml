@@ -1,0 +1,11 @@
+name: Germany
+markings:   # StVO / RMS
+  edge:           {width: 0.12, pattern: solid, offset: 0.25}       # Z 295 Schmalstrich on rural roads (Breitstrich 0.25 on main roads)
+  center:         {width: 0.12, pattern: [6, 12], min_road_width: 5.5}   # Leitlinie Z 340 ausserorts 6 m / 12 m
+  center_village: {pattern: [3, 6]}                                 # innerorts 3 m / 6 m
+delineators: {model: post_de, spacing_m: 50, offset_m: 0.5}         # Leitpfosten, white with black band
+guardrail:   {model: w_beam, post_spacing_m: 2.0, height_m: 0.75}   # Schutzplanke (A-Profil) on Sigma posts
+street_lamp: {model: lamp_generic, height_m: 7.0}
+town_sign:   {color: [0.95, 0.78, 0.05], shape: rect}               # Ortstafel Z 310
+signs: {convention: vienna}
+vegetation: {conifer_share: 0.3, roadside_trees: 0.6, species: [lime, oak, birch, maple, poplar, apple]}

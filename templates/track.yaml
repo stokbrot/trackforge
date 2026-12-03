@@ -1,0 +1,60 @@
+# ============================================================================
+#  trackforge project file. Only change what you need - every key has a sensible default
+#  (full list: trackforge/config.py, DEFAULTS). The agent edits this file with you.
+# ============================================================================
+track:
+  id: my_road                 # folder name in AC: lowercase, digits, _ only
+  name: "My Road"
+  author: ""
+  country: de                 # kits/countries/<code>.yaml: markings, signs, guardrails, driving side ...
+  city: ""
+  description: ""
+  tags: [countryside, public road]
+  layouts:                    # one entry per layout (circuit, sprint ...). Positions are metres along the traced road.
+    - id: main
+      name: null              # null = track name
+      type: auto              # auto (closed road = circuit) | circuit | point_to_point
+      start_m: 0              # start/finish line
+      end_m: null             # point to point: finish line (null = end of the road)
+      reverse: false          # drive the road the other way round
+      pit_boxes: 4
+
+ac:
+  folder: "C:/Program Files (x86)/Steam/steamapps/common/assettocorsa"
+
+data:                         # YOUR geodata (see docs/data-sources.md). Files, folders or lists.
+  crs: auto                   # coordinate system of the files, e.g. EPSG:25832. auto = read from the files
+  dem: data/dem               # terrain heights (needed)
+  aerial: data/aerial         # orthophotos (strongly recommended)
+  buildings: data/buildings   # optional: CityGML LoD2 / footprints
+  laser: data/laser           # optional: LAS/LAZ - precise road surface
+  canopy: data/canopy         # optional: tree heights (nDSM)
+  osm: true                   # optional OpenStreetMap extras (landuse, tree rows, lamps, signs, barriers, side roads)
+  credit: ""                  # who to credit for the data, e.g. "Terrain/aerial: (c) GeoBasis-DE / LGB, dl-de/by-2-0"
+
+road:
+  width_m: 6.0                # default asphalt width (your traced edges override it)
+  shoulder_m: 1.0
+  surface: asphalt_worn       # asphalt_new | asphalt_worn | asphalt_old
+  markings: kit               # kit (country rules) | none | edges | center | both
+  wear: medium                # patches + sealed cracks: none | light | medium | heavy
+
+# Things that change along the road (metres from the start of the traced road).
+# village: sidewalks/kerbs/lamps, no delineators   sidewalk: left|right|both   guardrail: left|right|both
+# markings: none|edges|center|both   wall: left|right (retaining wall)   speed_limit: number (signs)
+# width_m: asphalt width here   trees: left|right|both (avenue; tree_spacing_m, tree_offset_m, tree_species)
+sections: []
+#  - {from_m: 0,    to_m: 450,  village: true, sidewalk: both, name: "Main street"}
+#  - {from_m: 1200, to_m: 1320, guardrail: right}
+#  - {from_m: 2000, to_m: 2100, markings: none}
+#  - {from_m: 2400, to_m: 3100, trees: both, tree_species: oak, tree_spacing_m: 12}
+
+detail:
+  level: high                 # medium | high | ultra
+  buildings_max_dist_m: 350
+  trees: auto                 # auto | none
+  tree_density: 1.0
+  grass_cards: true
+
+budget:
+  max_tris_million: 8         # AC + CSP handle 6-10 M well on a mid-range GPU

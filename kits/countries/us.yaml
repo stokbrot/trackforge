@@ -1,0 +1,11 @@
+name: United States
+speed_unit: mph
+markings:
+  center_paint: [0.85, 0.62, 0.05]                         # yellow centre line (MUTCD)
+  edge:   {width: 0.12, pattern: solid, offset: 0.3}
+  center: {width: 0.12, pattern: [3.05, 9.15]}             # 10 ft / 30 ft
+  center_village: {pattern: [3.05, 9.15]}
+delineators: {model: none}
+signs: {convention: mutcd}
+street_lamp: {model: lamp_cobra, height_m: 9}
+vegetation: {conifer_share: 0.4, species: [oak, maple, pine]}

@@ -1,0 +1,28 @@
+track:
+  id: doberschau
+  name: "Doberschau"
+  author: "Jakob"
+  country: de
+  city: "Doberschau-Gaußig"
+  description: "Public roads around Doberschau in Upper Lusatia: fast country road, avenue of oaks, village section."
+  tags: [countryside, public road, germany]
+  layouts:
+    - {id: rundkurs, name: "Doberschau Rundkurs", type: circuit, start_m: 0, pit_boxes: 4}
+    - {id: sprint, name: "Doberschau Sprint", type: point_to_point, start_m: 5513, end_m: 4421, pit_boxes: 4}
+ac:
+  folder: "E:/SteamLibrary/steamapps/common/assettocorsa"
+data:
+  crs: EPSG:25833
+  credit: "Geodata: (c) GeoSN, dl-de/by-2-0"
+road:
+  width_m: 6.0
+  shoulder_m: 1.0
+  wear: medium
+sections:
+  - {from_m: 4630, to_m: 5525, village: true, sidewalk: both, name: "Doberschau", speed_limit: 50}
+  - {from_m: 391, to_m: 512, guardrail: left}
+  - {from_m: 644, to_m: 704, guardrail: right}
+  - {from_m: 1481, to_m: 1630, guardrail: left}
+  - {from_m: 615, to_m: 753, markings: edges}
+detail:
+  level: high

@@ -1,0 +1,30 @@
+# Generic road kit. Country kits override single values. Lengths in metres, colours linear RGB 0..1.
+# Values marked "verify" are typical but not checked against the official standard - the agent compares
+# them with the user's photos / Street View and corrects the kit (pull requests welcome).
+name: Generic
+driving_side: right            # right | left
+speed_unit: kmh
+markings:
+  paint: [0.82, 0.82, 0.80]    # normal line colour (white)
+  center_paint: null           # null = same as paint (US: yellow)
+  edge:           {width: 0.12, pattern: solid,  offset: 0.25}   # pattern: solid | [line_m, gap_m] | none
+  center:         {width: 0.12, pattern: [3, 9], min_road_width: 5.5}
+  edge_village:   {pattern: none}
+  center_village: {pattern: [3, 6]}
+delineators:     {model: post_generic,  spacing_m: 50, offset_m: 0.6, both_sides: true}
+guardrail:       {model: w_beam,        post_spacing_m: 2.0, height_m: 0.75, color: [0.62, 0.64, 0.64]}
+street_lamp:     {model: lamp_generic,  height_m: 7.5, spacing_m: 35}
+utility_pole:    {model: pole_wood}
+signs:           {convention: vienna}  # vienna (most of Europe) | mutcd (US) | uk | jp
+town_sign:       {color: [0.95, 0.80, 0.10], text: [0.02, 0.02, 0.02], shape: rect}
+sidewalk:        {width_m: 1.8, kerb_height_m: 0.12, kerb: granite, surface: pavers}
+vegetation:
+  conifer_share: 0.25
+  roadside_trees: 0.5          # 0..1 how often rural roads are lined with trees
+  species: [lime, oak, birch, maple]
+houses:
+  plaster: [[0.86, 0.82, 0.72], [0.90, 0.88, 0.82], [0.80, 0.72, 0.58], [0.88, 0.84, 0.70], [0.76, 0.74, 0.70]]
+  roof: [[0.42, 0.18, 0.12], [0.30, 0.16, 0.12], [0.20, 0.20, 0.22]]
+  floor_height_m: 2.9
+  window_spacing_m: 3.0
+asphalt: {tint: [1.0, 1.0, 1.0]}

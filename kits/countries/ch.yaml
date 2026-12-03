@@ -1,0 +1,8 @@
+name: Switzerland
+markings:
+  edge: {pattern: none}               # many minor roads have no edge line - verify per road
+  center: {pattern: [3, 6]}           # verify
+delineators: {model: post_ch, spacing_m: 50}   # verify
+vegetation: {conifer_share: 0.55, species: [spruce, beech, maple, ash]}
+houses:
+  roof: [[0.40, 0.20, 0.14], [0.22, 0.20, 0.20], [0.35, 0.28, 0.22]]

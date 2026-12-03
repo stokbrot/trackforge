@@ -1,0 +1,9 @@
+name: Netherlands
+markings:
+  edge:   {pattern: [1, 3], offset: 0.15}   # dashed edge lines on rural access roads (ETW) - verify
+  center: {pattern: none}                   # rural access roads usually have no centre line - verify
+delineators: {model: post_generic, spacing_m: 100}
+vegetation: {conifer_share: 0.1, roadside_trees: 0.8, species: [oak, ash, poplar, willow]}
+houses:
+  plaster: [[0.55, 0.28, 0.20], [0.50, 0.25, 0.18], [0.62, 0.35, 0.24]]   # brick
+  roof: [[0.30, 0.16, 0.12], [0.18, 0.18, 0.20]]

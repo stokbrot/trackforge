@@ -1,0 +1,9 @@
+name: Japan
+driving_side: left
+markings:
+  edge:   {width: 0.15, pattern: solid, offset: 0.25}
+  center: {width: 0.15, pattern: [5, 5]}                    # verify; no-overtaking sections are solid yellow
+guardrail: {model: w_beam, color: [0.85, 0.85, 0.82]}        # white painted guardrails
+delineators: {model: post_jp, spacing_m: 40}
+signs: {convention: jp}
+vegetation: {conifer_share: 0.6, species: [cedar, cypress, maple, bamboo]}
