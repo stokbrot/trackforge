@@ -455,7 +455,8 @@ def run(ctx, opts):
     # track folder files
     geo = ctx.geo or {}
     latlon = geo.get("origin_latlon", [0, 0])
-    credit = "; ".join(x for x in (cfg["data"].get("credit", ""), "OpenStreetMap contributors (ODbL)" if (ctx.build / "osm.json").exists() else "") if x)
+    credit = "; ".join(x for x in (cfg["data"].get("credit", ""), "OpenStreetMap contributors (ODbL)" if (ctx.build / "osm.json").exists() else "",
+                                    "Mapillary map features (CC BY-SA 4.0)" if (ctx.build / "walk" / "features.json").exists() and cfg.get("walk", {}).get("use_features", True) else "") if x)
     surf = surfaces_ini()
     ext, nlights = ext_config(ctx, list(specs.values()))
     (trk / "extension").mkdir(exist_ok=True); (trk / "extension" / "ext_config.ini").write_text(ext)

@@ -11,6 +11,7 @@
   tf open <project>                                            open the project in Blender (GUI)
   tf status <project>                                          what has been done so far
   tf locate <project> LAT,LON [...]                            where is that on the road (metres, side)
+  tf walk <project> [--every 50]                               track views + Street View links to compare (qa/walk)
   tf package <project>                                         zip the AC track folder for sharing
 """
 from __future__ import annotations
@@ -229,6 +230,27 @@ def cmd_locate(a):
     print(json.dumps(out, indent=2))
 
 
+def cmd_walk(a):
+    """Walk along the road: track render from the driver's seat every N m + Street View link per station (qa/walk/walk.md)."""
+    from . import walk as W
+    cfg = _cfg(a.project)
+    if not a.render_only:
+        srcs = a.source or []
+        at = [float(x) for s in (a.at or []) for x in s.split(",")]
+        r = W.fetch(cfg, every=a.every, sources=srcs, at=at or None, max_age_years=a.max_age)
+        for n in r["notes"]:
+            print(n)
+        print(f"{len(r['poses'])} stations ({sum(1 for p in r['poses'] if p['ref'])} with photos) - rendering the track views ...")
+    opts = {"walk": True, "engine": a.engine}
+    if a.names:
+        opts["names"] = a.names.split(",")
+    r = B.run_stage(cfg, "qa", opts)
+    if not r["ok"]:
+        print(json.dumps(r, indent=2)); sys.exit(1)
+    made = W.compose(cfg)
+    print(f"{len(made)} comparison pictures: {Path(cfg['_project']) / 'qa' / 'walk'}  (index: walk.md)")
+
+
 def cmd_package(a):
     cfg = _cfg(a.project)
     src = C.ac_track_dir(cfg)
@@ -259,6 +281,15 @@ def main(argv=None):
     p = sp.add_parser("status"); p.add_argument("project"); p.set_defaults(f=cmd_status)
     p = sp.add_parser("locate"); p.add_argument("project"); p.add_argument("points", nargs="+", help="LAT,LON (or X,Y with --local)")
     p.add_argument("--local", action="store_true"); p.set_defaults(f=cmd_locate)
+    p = sp.add_parser("walk", help="track views from the driver's seat + Street View links (qa/walk/)")
+    p.add_argument("project"); p.add_argument("--every", type=float, default=50.0, help="metres between views")
+    p.add_argument("--source", action="append", choices=["photos", "mapillary", "panoramax"], help="optional: also place real photos next to the render (default: only render + Street View link)")
+    p.add_argument("--at", action="append", help="only these stations, e.g. --at 1200,1250")
+    p.add_argument("--max-age", type=float, help="ignore imagery older than N years")
+    p.add_argument("--render-only", action="store_true", help="keep the photos, only re-render the track views")
+    p.add_argument("--names", help="with --render-only: only these views, e.g. 01200,01250")
+    p.add_argument("--engine", default="BLENDER_EEVEE_NEXT")
+    p.set_defaults(f=cmd_walk)
     p = sp.add_parser("package"); p.add_argument("project"); p.set_defaults(f=cmd_package)
     a = ap.parse_args(argv)
     try:

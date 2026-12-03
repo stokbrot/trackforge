@@ -17,6 +17,7 @@ AC track with CSP lighting, rain and grass, replay cameras and layouts. No ksEdi
 | Say which road (link / coordinates) | Interviews you, creates the project, picks the country kit |
 | Download open geodata (terrain + aerial photos) | Tells you exactly what and where, checks and prepares it |
 | Draw the left and right road edge in Blender on the aerial photo (30–45 min) | Prepares the scene, checks your drawing, builds the road |
+| Optional: take photos along the road | Walks the road in Street View, compares it with its own renders and rebuilds every difference |
 | Drive in Assetto Corsa, report problems | Builds roadside, buildings, vegetation, props, exports, looks at every QA picture, fixes |
 | Record the AI line in game | Writes everything else (kn5, ui, map, cameras, surfaces, CSP config) |
 
@@ -89,11 +90,19 @@ Claude runs the stages one after the other (headless Blender, no timeouts):
 After every stage it looks at the result and fixes problems itself. A village road of 5 km takes a few minutes
 to ~30 minutes depending on data. You can watch with `uv run tf status <project>` or open the scene with `uv run tf open <project>`.
 
-### 5 · Make it yours – type `/detail-pass`
-Now it gets personal. Tell Claude what you know about the place and send photos:
-*"left side from 900–1400 m is a hedge"*, *"the church stands here"*, *"50 km/h signs at the village entrance"*,
-*"the bridge guardrail is stone"*. Claude turns that into sections in `track.yaml` (sidewalk, guardrail, wall,
-avenue of trees, speed limit …) and rebuilds only what changed.
+### 5 · Make it real – type `/detail-pass`
+Now Claude walks the road itself. `tf walk` renders the track from the driver's seat every 50 m and gives a
+**Street View link per station**. Claude opens Street View in the browser, looks like a driver (ahead, left, right),
+compares it with the track's own view and writes down every difference – road width, kerbs, markings, guardrails,
+walls, hedges, houses, trees, signs, lamps – then rebuilds it: sections in `track.yaml`, country-kit fixes and
+hand-modelled landmarks (church, bridge, chapel …) in Blender. It renders again and compares until both match.
+Nothing is downloaded from Google; Claude only looks.
+
+No Street View on your road, or too old? Put geotagged photos into `<project>/data/photos/` (phone with location
+on, from the driver's seat) or use open imagery ([Mapillary](https://www.mapillary.com), [Panoramax](https://panoramax.fr):
+`tf walk <project> --source mapillary`) – the real photo then appears next to the render.
+
+You add what no camera shows: *"the hedge at 900 m is gone"*, *"that house is my grandma's, make it nice"*.
 
 ### 6 · Test in the game – type `/export-test`
 Claude exports into your AC folder and tells you what to check. In Content Manager: select the track, drive a few
@@ -124,7 +133,7 @@ Credit the geodata licence (written into the track description automatically).
 | `/geodata` | which data, where to download it, checks + preparation |
 | `/trace-road` | Blender scene for drawing the road, guidance, checks, road build |
 | `/build-track` | all stages, looks at every result, fixes |
-| `/detail-pass` | photos / local knowledge → sections, kit fixes, hand-made details |
+| `/detail-pass` | Claude walks the road in Street View, compares with the track → rebuilds every difference |
 | `/export-test` | export + exactly what to test in game (incl. AI line) |
 | `/fix-feedback` | your in-game findings → fixes → re-export |
 
@@ -139,6 +148,7 @@ uv run tf data <project>           # prepare geodata -> build/
 uv run tf route <project> --via LAT,LON --via LAT,LON   # optional: OSM line as tracing start
 uv run tf stage <project> <stage>  # one Blender stage, headless
 uv run tf build <project> --from road --to qa
+uv run tf walk <project> --every 50  # track views + Street View link per station (detail pass)
 uv run tf locate <project> LAT,LON # where on the road (metres, side) - for feedback
 uv run tf package <project>        # zip for sharing
 ```

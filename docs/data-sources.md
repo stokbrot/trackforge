@@ -42,6 +42,15 @@ CRS: ETRS89 / UTM 32N (EPSG:25832) in the west, UTM 33N (EPSG:25833) in the east
 **Never** use Google/Bing/Apple imagery or Street View images *inside* the track - their terms forbid it.
 Looking at them for reference while you trace or detail is fine.
 
+## Street-level imagery (detail pass, `tf walk`) - Street View is the default, the rest is optional
+
+| Source | Licence | Needs | Notes |
+|---|---|---|---|
+| own photos (`data/photos/`) | yours | phone with location on | newest and best; 360° photos work too |
+| Mapillary | CC BY-SA 4.0 | free token (mapillary.com/dashboard/developers) | worldwide; SfM-corrected positions; detected signs, lamps, poles → `build/walk/features.json` |
+| Panoramax | per image (mostly CC BY-SA / etalab-2.0) | nothing | mainly France, growing in Europe |
+| Google Street View | – | – | Claude **looks** at it in the browser via the link `tf walk` writes per station (nothing is saved or downloaded) |
+
 ## Formats trackforge reads
 Rasters: everything GDAL reads (GeoTIFF, JPG/PNG + world file, JP2, ASC, XYZ text grids, ...).
 Buildings: CityGML (LoD1/LoD2), GeoJSON, Shapefile, GeoPackage, FlatGeobuf. Laser: LAS/LAZ (ground class 2).

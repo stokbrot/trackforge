@@ -56,5 +56,9 @@ detail:
   tree_density: 1.0
   grass_cards: true
 
+walk:                         # tf walk: real street-level photos vs. the track (detail pass)
+  mapillary_token: ""         # free: mapillary.com/dashboard/developers (or env MAPILLARY_TOKEN). Own photos: data/photos/
+  use_features: true          # place signs / street lamps detected by Mapillary (when tf walk found them)
+
 budget:
   max_tris_million: 8         # AC + CSP handle 6-10 M well on a mid-range GPU

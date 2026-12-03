@@ -122,9 +122,20 @@ def _sign(ctx, coll, kind, value, pos, facing, k):
     return o
 
 
+def features(ctx):
+    """Objects Mapillary detected in street-level imagery (build/walk/features.json, written by `tf walk`)."""
+    f = ctx.build / "walk" / "features.json"
+    if not f.exists() or not ctx.cfg.get("walk", {}).get("use_features", True):
+        return []
+    return json.loads(f.read_text(encoding="utf-8")).get("features", [])
+
+
 def lamps(ctx, coll, road):
     osm = ctx.osm() or {"points": []}
     pts = [p["pt"] for p in osm["points"] if p["kind"] == "street_lamp"]
+    for f in features(ctx):                                     # Mapillary street lights not yet in OSM
+        if f["value"] == "object--street-light" and all(math.dist((f["x"], f["y"]), q) > 10 for q in pts):
+            pts.append([f["x"], f["y"]])
     village = np.array([bool(v) for v in ctx.section_values("village", False)])
     if not pts and village.any() and ctx.cfg["detail"].get("street_lamps") != "none":
         sp = int(ctx.kit["street_lamp"].get("spacing_m", 35))
@@ -212,6 +223,20 @@ def signs(ctx, coll, road):
                 continue
             fwd = p["tags"].get("direction", "forward") != "backward"
             place(i, kind, val, opposite=not fwd); out["speed" if kind == "speed" else "other"] += 1
+    # Mapillary-detected signs (positions from many photos; skip ones already placed from sections/OSM nearby)
+    placed = []
+    for f in features(ctx):
+        v = str(f.get("value") or "")
+        m = re.match(r"regulatory--maximum-speed-limit-(\d{2,3})--", v)
+        kind, val = (("speed", int(m.group(1))) if m else ("stop", None) if v.startswith("regulatory--stop--")
+                     else ("give_way", None) if v.startswith("regulatory--yield--") else (None, None))
+        if not kind or any(abs(f["station_m"] - s) < 25 for s in placed):
+            continue
+        i = road.index_at(f["station_m"])
+        fd = f.get("faces")
+        opposite = bool(fd) and (fd[0] * road.T[i, 0] + fd[1] * road.T[i, 1]) > 0   # face looks along driving direction -> for oncoming traffic
+        place(i, kind, val, opposite=opposite); placed.append(f["station_m"]); out["speed" if kind == "speed" else "other"] += 1
+        out["mapillary"] = out.get("mapillary", 0) + 1
     return out
 
 

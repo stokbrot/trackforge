@@ -108,6 +108,7 @@ def _export_checks(ctx, out):
 
 def _camera(name, loc, target, lens=24):
     cd = bpy.data.cameras.get(name) or bpy.data.cameras.new(name); cd.lens = lens; cd.clip_end = 8000; cd.clip_start = 0.1
+    cd.sensor_fit = "HORIZONTAL"; cd.sensor_width = 36.0
     o = bpy.data.objects.get(name) or bpy.data.objects.new(name, cd)
     if o.name not in bpy.context.scene.collection.objects:
         bpy.context.scene.collection.objects.link(o)
@@ -144,6 +145,23 @@ def run(ctx, opts):
             c.hide_render = True; hidden.append(c)
     w, h = ctx.cfg["qa"]["resolution"]; eng = opts.get("engine", "BLENDER_EEVEE_NEXT")
     pics = []
+    if opts.get("walk"):                                   # same pose as the real photos from `tf walk`
+        wj = ctx.build / "walk" / "walk.json"
+        poses = json.loads(wj.read_text(encoding="utf-8"))["poses"] if wj.exists() else []
+        only = set(str(x) for x in opts.get("names", []))
+        rd = ctx.build / "walk" / "render"; rd.mkdir(parents=True, exist_ok=True)
+        for p in poses:
+            if only and p["name"] not in only:
+                continue
+            i, lat, _ = road.nearest(p["x"], p["y"])
+            H = road.HL[i] if lat > 0 else road.HR[i]
+            z = float(road.surface_z(i, lat)) if abs(lat) <= H + 0.5 else float(ctx.ground_z([p["x"]], [p["y"]])[0])
+            loc = (p["x"], p["y"], z + float(p.get("h_m", 2.0)))
+            tgt = (p["x"] + p["dir"][0] * 50, p["y"] + p["dir"][1] * 50, loc[2] - 0.3)
+            lens = 18.0 / math.tan(math.radians(float(p["fov"])) / 2)
+            _camera("TF_QA_walk", loc, tgt, lens=lens)
+            _render(rd / f"{p['name']}.jpg", 1280, 720, eng); pics.append(f"walk/{p['name']}")
+        opts = dict(opts, no_render=True)
     if not opts.get("no_render"):
         every = float(opts.get("every", ctx.cfg["qa"]["driver_views_every_m"]))
         at = opts.get("at") or list(np.arange(every / 2, road.length, every))

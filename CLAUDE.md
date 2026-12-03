@@ -64,5 +64,5 @@ Keep `notes.md` up to date: decisions, open problems, what the person reported.
 ## Typical session
 1. `/new-track` – interview, `tf new`, fill `track.yaml`.  2. `/geodata` – links, `tf check`, `tf data`.
 3. `/trace-road` – `tf stage terrain`, `tf stage trace`, `tf open`, guide the person, check the curves.
-4. `/build-track` – stages road → qa, look at every picture, fix.  5. `/detail-pass` – sections, photos, kit.
+4. `/build-track` – stages road → qa, look at every picture, fix.  5. `/detail-pass` – YOU walk the road: `tf walk` gives track views + Street View links, you look at Street View in the browser and rebuild every difference.
 6. `/export-test` – export, explain the in-game test.  7. `/fix-feedback` – the person's findings → fixes.

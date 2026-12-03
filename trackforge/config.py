@@ -77,6 +77,7 @@ DEFAULTS: dict = {
         "seed": 7,
     },
     "lighting": {"night_lights": True, "lamp_color": [14, 10, 6], "lamp_range_m": 24},
+    "walk": {"mapillary_token": "", "panoramax_api": "https://api.panoramax.xyz/api", "use_features": True},
     "budget": {"max_tris_million": 8.0, "max_meshes": 2500, "max_texture_px": 2048},
     "qa": {"driver_views_every_m": 250, "resolution": [1280, 720]},
 }
